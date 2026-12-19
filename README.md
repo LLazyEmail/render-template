@@ -175,6 +175,68 @@ and `hasSlot`.
 | `finish(template, ctx, rendered, trace, ok, onError)` | Run `compose` and build the `RenderResult` |
 | `okTrace`, `skippedTrace`, `describeError`, `publish` | Build and freeze trace rows |
 
+### Helper usage examples
+
+All helpers below are exported from the package root. They are the same
+functions `renderTemplate` uses internally, so a wrapper can rebuild the
+pipeline step by step.
+
+```ts
+import {
+  assertTemplate,
+  createContext,
+  defineTemplate,
+  describeError,
+  finish,
+  normalizeHtml,
+  okTrace,
+  publish,
+  skippedTrace,
+} from '@llazyemail/render-template';
+
+interface Props {
+  name: string;
+}
+
+// Validate, copy, and freeze once; assertTemplate only validates.
+const card = defineTemplate<Props>({
+  id: 'card',
+  parts: [{ id: 'title', render: (ctx) => `<h2>${ctx.props.name}</h2>` }],
+  compose: (r) => `<section>${r.title ?? ''}</section>`,
+});
+assertTemplate(card); // throws RenderError (partId "template") if invalid
+
+// Build the context parts receive. Slots are copied and frozen.
+const ctx = createContext('card', { name: 'Ada' }, { footer: 'by card' });
+
+// Normalize what a part returned: null/undefined become ''.
+const html = normalizeHtml('title', card.parts[0]?.render(ctx)); // '<h2>Ada</h2>'
+
+// Record trace rows.
+const rows = [okTrace('title', html, 0)]; // status "ok", chars 12
+okTrace('empty', '', 0).status;          // 'empty'
+skippedTrace('later').status;           // 'skipped'
+describeError('boom');                 // { name: 'Error', message: 'boom' }
+publish(rows);                         // freezes rows and the array
+
+// Compose and build the RenderResult yourself.
+const result = finish(card, ctx, { title: html }, rows, true, 'throw');
+result.html; // '<section><h2>Ada</h2></section>'
+```
+
+| Helper | Edge cases |
+| --- | --- |
+| `createContext(templateId, props, slots)` | `slots` may be `undefined` (gives `{}`); the result `slots` is a frozen shallow copy |
+| `normalizeHtml(partId, value)` | `null`/`undefined` → `''`; non-strings throw `TypeError` with the part id |
+| `assertTemplate(template)` | Rejects an empty template id, empty/reserved (`compose`)/duplicate part ids, and a missing `compose` |
+| `defineTemplate(template)` | Same checks as `assertTemplate`; returns a frozen copy, so later edits to your `parts` array have no effect |
+| `okTrace(id, html, ms)` | `status` is `empty` when `html` is `''`, otherwise `ok` |
+| `describeError(error)` | `Error` instances keep their `name`; other thrown values get `name: 'Error'` and `String(value)` |
+| `finish(...)` | In `collect` mode a compose failure gives `ok: false`, `html: ''` and `composeError`; in `throw` mode it throws `RenderError` with `partId: 'compose'` |
+| `slot(ctx, id)` / `hasSlot(ctx, id)` | A function slot returning `null`/`undefined` gives `''`; invalid slot values throw `RenderError` |
+
+The direct unit tests for these helpers live in `test/helpers.test.ts`.
+
 ## Layout
 
 ```text
