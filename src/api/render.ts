@@ -31,7 +31,9 @@ export function renderTemplate<TProps>(
 
   const onError = options.onError ?? 'throw';
   const ctx = createContext(template.id, props, options.slots);
-  const rendered: Record<string, string> = {};
+  // Null prototype so a part id like "__proto__" is stored as an own key
+  // instead of hitting the inherited Object.prototype.__proto__ setter.
+  const rendered: Record<string, string> = Object.create(null) as Record<string, string>;
   const trace: PartTrace[] = [];
   let ok = true;
 
