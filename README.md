@@ -264,9 +264,21 @@ sandbox/example.mjs       renders sandbox/generated/*.html for the Sandbox HTML 
 | --- | --- | --- | --- |
 | Build | `build.yml` | Push and PRs to `main` | On Node 22 and 24: `npm ci`, `npm run typecheck`, `npm run test:coverage` (fails under the thresholds in `vitest.config.ts`: 95% statements/lines/functions, 90% branches), `npm run build`, then checks every `dist/` entry point exists and uploads `dist/` as an artifact. |
 | Sandbox HTML | `sandbox.yml` | PRs, push to `main`, manual | Runs `npm run sandbox` (`sandbox/example.mjs`) through [email-template-workflows](https://github.com/LLazyEmail/email-template-workflows) and uploads the rendered HTML as the `sandbox-html` artifact. On PRs it also posts a comment with the file list and sizes, and the run summary shows the same table. |
+| Version packages | `changesets.yml` | Push to `main` | Uses [Changesets](https://github.com/changesets/changesets). While `.changeset/*.md` fragments are pending, opens or updates a **Version packages** PR that bumps `package.json`, the lockfile and `CHANGELOG.md`. When that PR merges, publishes the new version to GitHub Packages with `npx changeset publish` (built-in `GITHUB_TOKEN`), pushes the `v<version>` tag, and creates the GitHub Release. |
+| Add changeset | `add-changeset.yml` | Manual | Writes a patch, minor or major changeset for `@llazyemail/render-template` and opens a PR with it, so a release can be prepared without running `npx changeset` locally. |
 | Publish to GitHub Packages | `publish.yml` | A published GitHub release, or manual | Typecheck, test and build, set the package version from the release tag (`v1.2.3` → `1.2.3`), then `npm publish` to GitHub Packages with the built-in `GITHUB_TOKEN`. A manual run publishes the version already in `package.json`, or only runs `npm publish --dry-run` when **dry-run** is checked. |
 
 There are no scheduled jobs or report issues in this repo.
+
+## Releasing
+
+Versions are managed with [Changesets](https://github.com/changesets/changesets):
+
+1. In the PR that changes the package, add a changeset: run `npm run changeset` and commit the generated `.changeset/*.md` file, or run **Actions → Add changeset** with a bump and summary.
+2. After the PR merges to `main`, **Version packages** opens or updates a **Version packages** PR that bumps the version, the lockfile and `CHANGELOG.md`.
+3. Merge the **Version packages** PR. **Version packages** then publishes the new version to GitHub Packages, pushes the `v<version>` tag and creates the GitHub Release.
+
+Publishing a GitHub Release by hand, or running **Publish to GitHub Packages** manually, still works as before through `publish.yml`.
 
 ## License
 
