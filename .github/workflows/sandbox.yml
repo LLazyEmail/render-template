@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: LLazyEmail/email-template-workflows@7b1ab4df2fb9391fea155effcef1aaaadf3efead # v3.1.0
+      - uses: LLazyEmail/email-template-workflows@8d28a6748a1f899ca27ce82549e3286100960427 # v3.1.1
         with:
           working-directory: .
           package-manager: npm
