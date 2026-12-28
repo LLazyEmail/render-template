@@ -42,6 +42,7 @@ Do not add Lit as a dependency. Do not add I/O. Keep the package free of templat
 
 - Publish to GitHub Packages via `.github/workflows/publish.yml` on a GitHub Release (or manual workflow_dispatch).
 - Package name/scope stays `@llazyemail/render-template`.
+- Versioning uses [Changesets](https://github.com/changesets/changesets) (same setup as `generate-template`): add a fragment with `npm run changeset` (or the **Add changeset** workflow) in the PR that changes the package. On push to `main`, `.github/workflows/changesets.yml` opens a **Version packages** PR; merging it publishes to GitHub Packages with `npx changeset publish`, pushes the `v<version>` tag, and creates the GitHub Release. See `.changeset/README.md`.
 
 ## Conventions
 

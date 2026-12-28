@@ -37,9 +37,13 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "sandbox": "node sandbox/example.mjs",
-    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "changeset publish"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.2.0",
     "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.0.3",
     "tsup": "^9.0.0",
