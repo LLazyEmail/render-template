@@ -1,5 +1,5 @@
-import type { Template } from '../types';
-import { assertTemplate } from './validation';
+import type { Template } from '../types.js';
+import { assertTemplate } from './validation.js';
 
 /**
  * Validate, copy, and freeze a template. Later edits to the caller's part

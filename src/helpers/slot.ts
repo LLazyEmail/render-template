@@ -1,5 +1,5 @@
-import { RenderError } from '../errors';
-import type { RenderContext } from '../types';
+import { RenderError } from '../errors.js';
+import type { RenderContext } from '../types.js';
 
 /** True when the caller passed this slot, including an empty string. */
 export function hasSlot<TProps>(ctx: RenderContext<TProps>, id: string): boolean {

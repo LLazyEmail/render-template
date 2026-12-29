@@ -1,3 +1,3 @@
-export { renderTemplate, finish } from './render';
-export { renderMany } from './renderMany';
-export type { RenderJob, RenderOptions } from '../types';
+export { renderTemplate, finish } from './render.js';
+export { renderMany } from './renderMany.js';
+export type { RenderJob, RenderOptions } from '../types.js';

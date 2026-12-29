@@ -1,4 +1,4 @@
-import type { PartTrace } from './types';
+import type { PartTrace } from './types.js';
 
 /** Thrown when a template definition is invalid or a part breaks in `throw` mode. */
 export class RenderError extends Error {

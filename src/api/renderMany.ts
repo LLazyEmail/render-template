@@ -1,5 +1,5 @@
-import type { RenderJob, RenderOptions, RenderResult } from '../types';
-import { renderTemplate } from './render';
+import type { RenderJob, RenderOptions, RenderResult } from '../types.js';
+import { renderTemplate } from './render.js';
 
 /**
  * Render many templates. Use `onError: 'collect'` so one broken template
