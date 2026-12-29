@@ -326,7 +326,9 @@ describe('public package export contract', () => {
       for (const specifier of specifiers) {
         expect(specifier.startsWith('.'), file + ' depends on ' + specifier).toBe(true);
         const target = path.resolve(path.dirname(path.join(installed, file)), specifier);
-        const candidates = [target + '.d.ts', path.join(target, 'index.d.ts')];
+        const candidates = specifier.endsWith('.js')
+          ? [target.slice(0, -'.js'.length) + '.d.ts']
+          : [target + '.d.ts', path.join(target, 'index.d.ts')];
         expect(
           candidates.some((candidate) => existsSync(candidate)),
           file + ' cannot resolve ' + specifier,
