@@ -130,7 +130,7 @@ describe('public package export contract', () => {
       stdio: 'pipe',
       shell: process.platform === 'win32',
     });
-    unlinkSync(path.join(packed, 'node_modules'));
+    // Keep dependencies linked because some npm versions rebuild during pack.
 
     const archives = path.join(temp, 'archives');
     mkdirSync(archives);
@@ -149,7 +149,10 @@ describe('public package export contract', () => {
   }, 60_000);
 
   afterAll(() => {
-    if (temp) rmSync(temp, { recursive: true, force: true });
+    if (!temp) return;
+    const linked = path.join(temp, 'staging', 'node_modules');
+    if (existsSync(linked)) unlinkSync(linked);
+    rmSync(temp, { recursive: true, force: true });
   });
 
   it('preserves package metadata and stays free of runtime dependencies', () => {
