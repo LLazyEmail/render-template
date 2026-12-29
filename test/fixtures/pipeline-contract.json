@@ -1,0 +1,958 @@
+{
+  "formatVersion": 1,
+  "cases": [
+    {
+      "name": "static slot",
+      "slots": {
+        "banner": "<p>Sale!</p>"
+      },
+      "parts": [
+        {
+          "id": "body",
+          "behavior": "read-slot",
+          "slot": "banner"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "<p>Sale!</p>",
+        "parts": [
+          {
+            "id": "body",
+            "status": "ok",
+            "html": "<p>Sale!</p>",
+            "chars": 12
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing slot",
+      "parts": [
+        {
+          "id": "body",
+          "behavior": "read-slot",
+          "slot": "banner"
+        },
+        {
+          "id": "fallback",
+          "behavior": "slot-or-fallback",
+          "slot": "banner"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "|fallback",
+        "parts": [
+          {
+            "id": "body",
+            "status": "empty",
+            "html": "",
+            "chars": 0
+          },
+          {
+            "id": "fallback",
+            "status": "ok",
+            "html": "fallback",
+            "chars": 8
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty string slot is present and suppresses the fallback",
+      "slots": {
+        "banner": ""
+      },
+      "parts": [
+        {
+          "id": "body",
+          "behavior": "read-slot",
+          "slot": "banner"
+        },
+        {
+          "id": "fallback",
+          "behavior": "slot-or-fallback",
+          "slot": "banner"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "|",
+        "parts": [
+          {
+            "id": "body",
+            "status": "empty",
+            "html": "",
+            "chars": 0
+          },
+          {
+            "id": "fallback",
+            "status": "empty",
+            "html": "",
+            "chars": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "function slot receives the render context and props",
+      "props": {
+        "name": "Ada"
+      },
+      "slots": {
+        "banner": {
+          "behavior": "context"
+        }
+      },
+      "parts": [
+        {
+          "id": "body",
+          "behavior": "read-slot",
+          "slot": "banner"
+        },
+        {
+          "id": "props",
+          "behavior": "props"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "contract:Ada|Ada",
+        "parts": [
+          {
+            "id": "body",
+            "status": "ok",
+            "html": "contract:Ada",
+            "chars": 12
+          },
+          {
+            "id": "props",
+            "status": "ok",
+            "html": "Ada",
+            "chars": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "function slots returning null or undefined are empty",
+      "slots": {
+        "banner": {
+          "behavior": "return-null"
+        },
+        "other": {
+          "behavior": "return-undefined"
+        }
+      },
+      "parts": [
+        {
+          "id": "body",
+          "behavior": "read-slot",
+          "slot": "banner"
+        },
+        {
+          "id": "other",
+          "behavior": "read-slot",
+          "slot": "other"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "|",
+        "parts": [
+          {
+            "id": "body",
+            "status": "empty",
+            "html": "",
+            "chars": 0
+          },
+          {
+            "id": "other",
+            "status": "empty",
+            "html": "",
+            "chars": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "null and undefined part results are empty and Unicode counts UTF-16 units",
+      "parts": [
+        {
+          "id": "a",
+          "behavior": "null"
+        },
+        {
+          "id": "b",
+          "behavior": "undefined"
+        },
+        {
+          "id": "c",
+          "behavior": "text",
+          "text": "Привіт 👋"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "||Привіт 👋",
+        "parts": [
+          {
+            "id": "a",
+            "status": "empty",
+            "html": "",
+            "chars": 0
+          },
+          {
+            "id": "b",
+            "status": "empty",
+            "html": "",
+            "chars": 0
+          },
+          {
+            "id": "c",
+            "status": "ok",
+            "html": "Привіт 👋",
+            "chars": 9
+          }
+        ]
+      }
+    },
+    {
+      "name": "prototype-named parts and slots remain ordinary keys",
+      "slots": {
+        "__proto__": "<b>proto</b>",
+        "constructor": "constructed",
+        "prototype": {
+          "behavior": "context"
+        }
+      },
+      "parts": [
+        {
+          "id": "__proto__",
+          "behavior": "read-slot",
+          "slot": "__proto__"
+        },
+        {
+          "id": "constructor",
+          "behavior": "read-slot",
+          "slot": "constructor"
+        },
+        {
+          "id": "prototype",
+          "behavior": "read-slot",
+          "slot": "prototype"
+        },
+        {
+          "id": "inherited",
+          "behavior": "read-slot",
+          "slot": "toString"
+        }
+      ],
+      "compose": "keyed",
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "[[\"__proto__\",\"<b>proto</b>\"],[\"constructor\",\"constructed\"],[\"prototype\",\"contract:\"],[\"inherited\",\"\"]]",
+        "parts": [
+          {
+            "id": "__proto__",
+            "status": "ok",
+            "html": "<b>proto</b>",
+            "chars": 12
+          },
+          {
+            "id": "constructor",
+            "status": "ok",
+            "html": "constructed",
+            "chars": 11
+          },
+          {
+            "id": "prototype",
+            "status": "ok",
+            "html": "contract:",
+            "chars": 9
+          },
+          {
+            "id": "inherited",
+            "status": "empty",
+            "html": "",
+            "chars": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "default mode throws and skips later parts",
+      "parts": [
+        {
+          "id": "first",
+          "behavior": "text",
+          "text": "A"
+        },
+        {
+          "id": "bad",
+          "behavior": "throw-error"
+        },
+        {
+          "id": "last",
+          "behavior": "text",
+          "text": "C"
+        }
+      ],
+      "expectedError": {
+        "name": "RenderError",
+        "message": "template \"contract\" failed at part \"bad\": boom",
+        "templateId": "contract",
+        "partId": "bad",
+        "cause": {
+          "name": "Error",
+          "message": "boom"
+        },
+        "trace": [
+          {
+            "id": "first",
+            "status": "ok",
+            "html": "A",
+            "chars": 1
+          },
+          {
+            "id": "bad",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "Error",
+              "message": "boom"
+            }
+          },
+          {
+            "id": "last",
+            "status": "skipped",
+            "html": "",
+            "chars": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "explicit throw mode fails on a prototype-named part",
+      "onError": "throw",
+      "slots": {
+        "__proto__": {
+          "behavior": "invalid-null"
+        }
+      },
+      "parts": [
+        {
+          "id": "__proto__",
+          "behavior": "read-slot",
+          "slot": "__proto__"
+        },
+        {
+          "id": "last",
+          "behavior": "text",
+          "text": "C"
+        }
+      ],
+      "expectedError": {
+        "name": "RenderError",
+        "message": "template \"contract\" failed at part \"__proto__\": slot \"__proto__\" is null",
+        "templateId": "contract",
+        "partId": "__proto__",
+        "cause": {
+          "name": "RenderError",
+          "message": "slot \"__proto__\" is null"
+        },
+        "trace": [
+          {
+            "id": "__proto__",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "RenderError",
+              "message": "slot \"__proto__\" is null"
+            }
+          },
+          {
+            "id": "last",
+            "status": "skipped",
+            "html": "",
+            "chars": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "collect continues after a part failure",
+      "onError": "collect",
+      "parts": [
+        {
+          "id": "first",
+          "behavior": "text",
+          "text": "A"
+        },
+        {
+          "id": "bad",
+          "behavior": "throw-error"
+        },
+        {
+          "id": "last",
+          "behavior": "text",
+          "text": "C"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": false,
+        "html": "A||C",
+        "parts": [
+          {
+            "id": "first",
+            "status": "ok",
+            "html": "A",
+            "chars": 1
+          },
+          {
+            "id": "bad",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "Error",
+              "message": "boom"
+            }
+          },
+          {
+            "id": "last",
+            "status": "ok",
+            "html": "C",
+            "chars": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "collect invalid slot values and function returns",
+      "onError": "collect",
+      "slots": {
+        "a": {
+          "behavior": "invalid-null"
+        },
+        "b": {
+          "behavior": "invalid-number"
+        },
+        "c": {
+          "behavior": "return-number"
+        },
+        "d": {
+          "behavior": "throw-error"
+        }
+      },
+      "parts": [
+        {
+          "id": "a",
+          "behavior": "read-slot",
+          "slot": "a"
+        },
+        {
+          "id": "b",
+          "behavior": "read-slot",
+          "slot": "b"
+        },
+        {
+          "id": "c",
+          "behavior": "read-slot",
+          "slot": "c"
+        },
+        {
+          "id": "d",
+          "behavior": "read-slot",
+          "slot": "d"
+        },
+        {
+          "id": "last",
+          "behavior": "text",
+          "text": "end"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": false,
+        "html": "||||end",
+        "parts": [
+          {
+            "id": "a",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "RenderError",
+              "message": "slot \"a\" is null"
+            }
+          },
+          {
+            "id": "b",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "RenderError",
+              "message": "slot \"b\" is number"
+            }
+          },
+          {
+            "id": "c",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "RenderError",
+              "message": "slot \"c\" returned number"
+            }
+          },
+          {
+            "id": "d",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "Error",
+              "message": "slot failed"
+            }
+          },
+          {
+            "id": "last",
+            "status": "ok",
+            "html": "end",
+            "chars": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "collect non-string part results and non-Error throws",
+      "onError": "collect",
+      "parts": [
+        {
+          "id": "number",
+          "behavior": "number"
+        },
+        {
+          "id": "object",
+          "behavior": "object"
+        },
+        {
+          "id": "string",
+          "behavior": "throw-string"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": false,
+        "html": "||",
+        "parts": [
+          {
+            "id": "number",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "TypeError",
+              "message": "part \"number\" returned number, expected a string"
+            }
+          },
+          {
+            "id": "object",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "TypeError",
+              "message": "part \"object\" returned object, expected a string"
+            }
+          },
+          {
+            "id": "string",
+            "status": "error",
+            "html": "",
+            "chars": 0,
+            "error": {
+              "name": "Error",
+              "message": "plain failure"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "compose throws in collect mode",
+      "onError": "collect",
+      "parts": [
+        {
+          "id": "first",
+          "behavior": "text",
+          "text": "A"
+        }
+      ],
+      "compose": "throw-error",
+      "expected": {
+        "templateId": "contract",
+        "ok": false,
+        "html": "",
+        "parts": [
+          {
+            "id": "first",
+            "status": "ok",
+            "html": "A",
+            "chars": 1
+          }
+        ],
+        "composeError": {
+          "name": "Error",
+          "message": "compose failed"
+        }
+      }
+    },
+    {
+      "name": "compose throws in throw mode",
+      "onError": "throw",
+      "parts": [
+        {
+          "id": "first",
+          "behavior": "text",
+          "text": "A"
+        }
+      ],
+      "compose": "throw-error",
+      "expectedError": {
+        "name": "RenderError",
+        "message": "template \"contract\" failed at part \"compose\": compose failed",
+        "templateId": "contract",
+        "partId": "compose",
+        "cause": {
+          "name": "Error",
+          "message": "compose failed"
+        },
+        "trace": [
+          {
+            "id": "first",
+            "status": "ok",
+            "html": "A",
+            "chars": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "compose returns a non-string in collect mode",
+      "onError": "collect",
+      "parts": [
+        {
+          "id": "first",
+          "behavior": "text",
+          "text": "A"
+        }
+      ],
+      "compose": "number",
+      "expected": {
+        "templateId": "contract",
+        "ok": false,
+        "html": "",
+        "parts": [
+          {
+            "id": "first",
+            "status": "ok",
+            "html": "A",
+            "chars": 1
+          }
+        ],
+        "composeError": {
+          "name": "TypeError",
+          "message": "compose returned number, expected a string"
+        }
+      }
+    },
+    {
+      "name": "compose slot error is a compose failure",
+      "onError": "collect",
+      "slots": {
+        "banner": {
+          "behavior": "return-number"
+        }
+      },
+      "parts": [],
+      "compose": "read-banner",
+      "expected": {
+        "templateId": "contract",
+        "ok": false,
+        "html": "",
+        "parts": [],
+        "composeError": {
+          "name": "RenderError",
+          "message": "slot \"banner\" returned number"
+        }
+      }
+    },
+    {
+      "name": "compose can read a static slot",
+      "slots": {
+        "banner": "banner"
+      },
+      "parts": [],
+      "compose": "read-banner",
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "banner",
+        "parts": []
+      }
+    },
+    {
+      "name": "duplicate part ids fail validation before rendering even in collect mode",
+      "onError": "collect",
+      "parts": [
+        {
+          "id": "__proto__",
+          "behavior": "text",
+          "text": "A"
+        },
+        {
+          "id": "__proto__",
+          "behavior": "text",
+          "text": "B"
+        }
+      ],
+      "expectedError": {
+        "name": "RenderError",
+        "message": "duplicate part id \"__proto__\"",
+        "templateId": "contract",
+        "partId": "template",
+        "cause": null,
+        "trace": []
+      }
+    },
+    {
+      "name": "reserved compose part id fails validation",
+      "parts": [
+        {
+          "id": "compose",
+          "behavior": "text",
+          "text": "A"
+        }
+      ],
+      "expectedError": {
+        "name": "RenderError",
+        "message": "part id \"compose\" is reserved",
+        "templateId": "contract",
+        "partId": "template",
+        "cause": null,
+        "trace": []
+      }
+    },
+    {
+      "name": "second job uses its own slot and props",
+      "props": {
+        "name": "Grace"
+      },
+      "slots": {
+        "banner": "<p>Second</p>"
+      },
+      "parts": [
+        {
+          "id": "body",
+          "behavior": "read-slot",
+          "slot": "banner"
+        },
+        {
+          "id": "props",
+          "behavior": "props"
+        }
+      ],
+      "expected": {
+        "templateId": "contract",
+        "ok": true,
+        "html": "<p>Second</p>|Grace",
+        "parts": [
+          {
+            "id": "body",
+            "status": "ok",
+            "html": "<p>Second</p>",
+            "chars": 13
+          },
+          {
+            "id": "props",
+            "status": "ok",
+            "html": "Grace",
+            "chars": 5
+          }
+        ]
+      }
+    }
+  ],
+  "slotCases": [
+    {
+      "name": "static slot is present",
+      "slots": {
+        "banner": "hello"
+      },
+      "id": "banner",
+      "expected": {
+        "has": true,
+        "value": "hello"
+      }
+    },
+    {
+      "name": "empty slot is present",
+      "slots": {
+        "banner": ""
+      },
+      "id": "banner",
+      "expected": {
+        "has": true,
+        "value": ""
+      }
+    },
+    {
+      "name": "missing slot is absent",
+      "slots": {},
+      "id": "banner",
+      "expected": {
+        "has": false,
+        "value": ""
+      }
+    },
+    {
+      "name": "own prototype-named slot is readable",
+      "slots": {
+        "__proto__": "own"
+      },
+      "id": "__proto__",
+      "expected": {
+        "has": true,
+        "value": "own"
+      }
+    },
+    {
+      "name": "absent __proto__ slot does not resolve through the prototype",
+      "slots": {},
+      "id": "__proto__",
+      "expected": {
+        "has": false,
+        "value": ""
+      }
+    },
+    {
+      "name": "absent constructor slot does not resolve through the prototype",
+      "slots": {},
+      "id": "constructor",
+      "expected": {
+        "has": false,
+        "value": ""
+      }
+    },
+    {
+      "name": "absent prototype slot does not resolve through the prototype",
+      "slots": {},
+      "id": "prototype",
+      "expected": {
+        "has": false,
+        "value": ""
+      }
+    },
+    {
+      "name": "absent toString slot does not resolve through the prototype",
+      "slots": {},
+      "id": "toString",
+      "expected": {
+        "has": false,
+        "value": ""
+      }
+    },
+    {
+      "name": "function slot is evaluated",
+      "slots": {
+        "banner": {
+          "behavior": "context"
+        }
+      },
+      "id": "banner",
+      "expected": {
+        "has": true,
+        "value": "contract:"
+      }
+    },
+    {
+      "name": "null function slot result becomes empty",
+      "slots": {
+        "banner": {
+          "behavior": "return-null"
+        }
+      },
+      "id": "banner",
+      "expected": {
+        "has": true,
+        "value": ""
+      }
+    }
+  ],
+  "batches": [
+    {
+      "name": "empty batch",
+      "onError": "collect",
+      "jobs": [],
+      "calls": [],
+      "expectedJobs": []
+    },
+    {
+      "name": "batch keeps per-job slots isolated and preserves order",
+      "onError": "collect",
+      "jobs": [
+        "static slot",
+        "second job uses its own slot and props",
+        "missing slot",
+        "collect continues after a part failure",
+        "static slot"
+      ],
+      "calls": [
+        "0:body",
+        "1:body",
+        "1:props",
+        "2:body",
+        "2:fallback",
+        "3:first",
+        "3:bad",
+        "3:last",
+        "4:body"
+      ],
+      "expectedJobs": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "batch default stops at the first thrown error",
+      "jobs": [
+        "static slot",
+        "default mode throws and skips later parts",
+        "second job uses its own slot and props"
+      ],
+      "calls": [
+        "0:body",
+        "1:first",
+        "1:bad"
+      ],
+      "expectedErrorJob": 1
+    }
+  ]
+}

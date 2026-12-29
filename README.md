@@ -258,6 +258,8 @@ test/                     Vitest suites (coverage thresholds in vitest.config.ts
 sandbox/example.mjs       renders sandbox/generated/*.html for the Sandbox HTML workflow
 ```
 
+Portable slot and diagnostic fixtures live in `test/fixtures/pipeline-contract.json` and run through `test/pipeline-contract.test.ts`. See [Shared pipeline contract fixtures](docs/slots-and-diagnostics.md#5-shared-pipeline-contract-fixtures) for the format.
+
 ## CI / GitHub Actions
 
 | Workflow | File | Runs on | What it does |
