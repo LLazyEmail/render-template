@@ -244,3 +244,83 @@ const failed = results
 - **Isolation**: jobs share no state. A job's slots apply only to that job,
   and one job's failure does not change another job's HTML or trace.
 - An empty batch returns `[]`.
+
+## 5. Shared pipeline contract fixtures
+
+[`test/fixtures/pipeline-contract.json`](../test/fixtures/pipeline-contract.json)
+contains portable slot and diagnostic cases, executed by
+[`test/pipeline-contract.test.ts`](../test/pipeline-contract.test.ts) through
+the public package exports. Downstream packages can copy the JSON file
+unchanged and provide their own adapter, recording the source
+`render-template` commit beside the copy.
+
+The top-level object has `formatVersion: 1` and three arrays of named cases:
+`cases`, `slotCases`, and `batches`. Case names are unique within each array.
+Increase `formatVersion` when changing the meaning of existing fields.
+
+### Render cases
+
+Each render case builds a template with id `contract`:
+
+| Field | Meaning |
+| --- | --- |
+| `name` | Unique, readable case name. |
+| `onError` | Optional `throw` or `collect`. If absent, do not pass an error mode. |
+| `props` | Optional object with a string `name`. Adapters pass `{}` when absent. |
+| `slots` | Optional object. A string is a static slot; `{ "behavior": "…" }` selects a named slot behavior below. If absent, do not pass slots. |
+| `parts` | Ordered array of `{ "id": "…", "behavior": "…" }`, with `text` for literal text or `slot` for the slot to read. |
+| `compose` | Optional named compose behavior; defaults to `join`. |
+| `expected` | Expected `RenderResult`, including the complete trace. |
+| `expectedError` | Expected thrown `RenderError`. Exactly one of `expected` and `expectedError` is present. |
+
+Named behaviors are mapped to functions or intentionally invalid values by each
+test runner:
+
+| Kind | Behavior | Result |
+| --- | --- | --- |
+| Slot | `context` | Function returning `<templateId>:<props.name>`, with an empty name if absent. |
+| Slot | `return-null`, `return-undefined`, `return-number` | Function returning `null`, `undefined`, or `42`. |
+| Slot | `invalid-null`, `invalid-number` | The invalid slot value itself: `null` or `42`. |
+| Slot | `throw-error` | Function throwing `Error("slot failed")`. |
+| Part | `text` | The part's literal `text`. |
+| Part | `read-slot` | `slot(ctx, part.slot)`. |
+| Part | `slot-or-fallback` | The slot value when `hasSlot` is true, otherwise `fallback`. |
+| Part | `props` | `ctx.props.name`, or `absent` if missing. |
+| Part | `null`, `undefined`, `number`, `object` | `null`, `undefined`, `42`, or `{ "html": "not a string" }`. |
+| Part | `throw-error`, `throw-string` | Throw `Error("boom")` or the string `plain failure`. |
+| Compose | `join` | Join rendered values in part order using a vertical bar separator. |
+| Compose | `keyed` | `JSON.stringify` of the rendered `[id, html]` entries. |
+| Compose | `read-banner` | `slot(ctx, "banner")`. |
+| Compose | `throw-error`, `number` | Throw `Error("compose failed")`, or return `42`. |
+
+Parse the fixture with `JSON.parse` and build slot objects with
+`Object.fromEntries` (or equivalent own-property creation), so a slot named
+`__proto__` remains an own property. Adapters should reject unknown behavior
+names rather than silently ignoring them.
+
+### Comparisons and other cases
+
+- Every render case runs through both `renderTemplate` and a single-job
+  `renderMany` call. Comparisons ignore only `PartTrace.ms`, after checking
+  that each timing is a finite, non-negative number.
+- Expected results omit `composeError` unless compose failed.
+- Expected errors contain `name`, `message`, `templateId`, `partId`,
+  `cause`, and `trace`. `cause` is `null` when the error has no cause;
+  otherwise it records the cause's `name` and `message` (a thrown non-Error
+  is recorded as name `Error` and its string value).
+- The test records part execution. Parts traced as `skipped`, and all parts of
+  an invalid template, must not run.
+- Each `slotCases` entry provides `slots` and a slot `id`, and expects
+  `{ "has": …, "value": … }` from `hasSlot` and `slot` inside `compose`.
+- Each `batches` entry lists render-case names in `jobs` and an optional
+  batch `onError`. It compares the result list using `expectedJobs` (indices
+  into that batch), or a thrown error using `expectedErrorJob`. `calls` lists
+  the expected part executions as `<zero-based job index>:<part id>`.
+
+`template-runtime-display` currently implements its own `slot` and
+`hasSlot`, which throw `DisplayError` for invalid slots. A consumer adapter
+should keep that difference explicit instead of changing the shared fixture to
+match only one package.
+
+Run only these tests with `npx vitest run test/pipeline-contract.test.ts`.
+The normal `npm test` command discovers the file automatically.

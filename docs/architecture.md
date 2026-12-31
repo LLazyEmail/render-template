@@ -280,6 +280,9 @@ modified, and each call returns a new array of new result objects.
   `defineTemplate` freezing and copying, prototype-named part ids and slot
   names, slot value types, trace freezing, non-`Error` throws, multiple
   failures in `collect` mode, large batches, and input immutability.
+- `test/pipeline-contract.test.ts` runs the portable fixtures in
+  `test/fixtures/pipeline-contract.json`. See
+  [Shared pipeline contract fixtures](slots-and-diagnostics.md#5-shared-pipeline-contract-fixtures).
 
 Run everything with:
 
