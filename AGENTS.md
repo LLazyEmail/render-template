@@ -50,3 +50,9 @@ Do not add Lit as a dependency. Do not add I/O. Keep the package free of templat
 - Commit trailer when working for the maintainer:
   `Co-authored-by: petroved <arthur.tkachenko.netweight@gmail.com>`
 - Docs: extend or annotate outdated guidance; do not delete existing docs content.
+
+## Published type declarations
+
+Relative imports and re-exports in `src/` use explicit `.js` extensions (for example `./types.js` and `./api/index.js`). TypeScript preserves these paths in the published `dist/*.d.ts` files, so consumers can use both `moduleResolution: nodenext` and `moduleResolution: bundler`. Keep this convention when adding modules.
+
+`test/nodenext-types.test.ts` emits fresh declarations into an isolated temporary consumer and runs `tsc --noEmit` with `skipLibCheck: false` under both resolution modes.

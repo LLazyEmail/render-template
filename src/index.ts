@@ -1,12 +1,12 @@
-export { renderTemplate, finish, renderMany } from './api';
-export type { RenderJob, RenderOptions } from './api';
-export { RenderError } from './errors';
-export { assertTemplate } from './helpers/validation';
-export { createContext } from './helpers/context';
-export { normalizeHtml } from './helpers/html';
-export { okTrace, describeError, skippedTrace, publish } from './helpers/trace';
-export { defineTemplate } from './helpers/defineTemplate';
-export { hasSlot, slot } from './helpers/slot';
+export { renderTemplate, finish, renderMany } from './api/index.js';
+export type { RenderJob, RenderOptions } from './api/index.js';
+export { RenderError } from './errors.js';
+export { assertTemplate } from './helpers/validation.js';
+export { createContext } from './helpers/context.js';
+export { normalizeHtml } from './helpers/html.js';
+export { okTrace, describeError, skippedTrace, publish } from './helpers/trace.js';
+export { defineTemplate } from './helpers/defineTemplate.js';
+export { hasSlot, slot } from './helpers/slot.js';
 
 export type {
   ErrorMode,
@@ -18,4 +18,4 @@ export type {
   SlotValue,
   Template,
   TemplatePart,
-} from './types';
+} from './types.js';
